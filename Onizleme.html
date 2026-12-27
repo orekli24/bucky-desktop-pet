@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bucky • Masaüstü önizlemesi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f2eb;color:#342f2a;font:15px/1.45 system-ui,-apple-system,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:34px 22px}header{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+header img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated}h1{margin:0;font-size:34px;letter-spacing:-.07em;font-weight:800}p{margin:4px 0;color:#716a63}
+.scene{height:clamp(320px,58vh,520px);position:relative;overflow:hidden;isolation:isolate;border-radius:19px;background:radial-gradient(ellipse at 80% 12%,#e3ded2 1%,transparent 70%),linear-gradient(150deg,#c8d1c2,#b1b9ae);box-shadow:0 12px 36px #3932291b}
+.bar{height:30px;background:#f3f2e9c9;display:flex;justify-content:space-between;padding:5px 15px;font-size:12px}
+.win{position:absolute;top:30%;left:12%;width:69%;height:51%;border-radius:12px;background:#fffcf6;box-shadow:0 6px 25px #39322927;overflow:hidden;pointer-events:none}
+.winhead{display:flex;align-items:center;gap:6px;height:35px;padding:11px;background:#eeebe4;border-bottom:1px solid #dfdad1}.dot{width:10px;height:10px;border-radius:50%;background:#d4908a}.dot:nth-child(2){background:#e1b86d}.dot:nth-child(3){background:#8bb18a}
+.wincontent{padding:20px;color:#9a948c;font-size:13px}.line{width:78%;height:10px;background:#e9e4dc;margin:16px 0;border-radius:6px}.line:nth-child(2){width:55%}.line:nth-child(3){width:66%}
+.dock{height:40px;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#fbf9f7a6;border:1px solid #fff9;border-radius:15px;display:flex;gap:7px;padding:5px 9px}.dock span{display:block;width:27px;height:27px;border-radius:7px;background:#859ab0}.dock span:nth-child(2){background:#e7ad82}.dock span:nth-child(3){background:#f3ead7}.dock span:nth-child(4){background:#927f96}
+#cat{position:absolute;left:0;top:0;width:170px;height:150px;display:grid;place-items:end center;touch-action:none;user-select:none;cursor:grab;z-index:3;transform:translate(0,0)}
+#cat:active{cursor:grabbing}#cat img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none;transform-origin:center bottom}
+#toy{position:absolute;left:0;top:0;width:32px;height:32px;z-index:2;display:none;image-rendering:pixelated;pointer-events:none} #thread{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none} #zz{position:absolute;font:bold 15px monospace;color:#fbf9f4;text-shadow:1px 1px #464646;left:12px;top:-1px;display:none}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.controls button{border:1px solid #d4cec3;border-radius:100px;background:#fffaf4;color:#453b35;padding:9px 14px;font:600 13px system-ui;cursor:pointer}.controls button:hover,.controls button[aria-pressed=true]{background:#383a32;color:white;border-color:#383a32}
+.note{font-size:13px;margin-top:15px;color:#67645b}
+@media(max-width:550px){main{padding:22px 12px}#cat{width:136px;height:120px}.win{left:9%;width:82%}}
+</style>
+<main>
+<header><img src="Assets/icon.png" alt=""><div><h1>Bucky</h1><p>Uykucu masaüstü arkadaşın</p></div></header>
+<div class="scene" id="scene">
+<div class="bar"><strong>🐾 Bucky</strong><span>Önizleme</span></div>
+<div class="win"><div class="winhead"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div><div class="wincontent"><div class="line"></div><div class="line"></div><div class="line"></div></div></div>
+<div class="dock"><span></span><span></span><span></span><span></span></div>
+<canvas id="thread" aria-hidden="true"></canvas><img id="toy" src="Assets/yarn.png" alt="">
+<div id="cat" role="button" tabindex="0" aria-label="Bucky'yi miyavlat veya sürükle"><span id="zz">z z</span><img id="sprite" src="Assets/loaf.png" alt="Bucky"></div>
+</div>
+<div class="controls">
+<button data-pose="auto" aria-pressed="true">Kendi haline bırak</button><button data-pose="walk">Dolaş</button><button data-pose="jump">Zıpla</button><button data-pose="yarn">İp yumağı at 🧶</button><button data-pose="yawn">Kocaman esne</button><button data-pose="loaf">Somun</button><button data-pose="belly">Göbek yukarı</button><button data-pose="curl">Kıvrıl</button><button data-pose="side">Yan yat</button><button data-pose="stretch">Esne</button><button data-pose="sit">Otur</button><button data-pose="dangle">Pencere kenarı</button><button data-pose="meow">Miyav</button>
+</div>
+<p class="note">Bucky'yi sürükle, tıklayarak miyavlat veya ip yumağını kovalamaya gönder. Bu ekran yalnızca önizlemedir; gerçek masaüstü uygulamasını Kur.command ile kur.</p>
+</main>
+<audio id="meow" src="Assets/meow.wav" preload="auto"></audio>
+<script>
+const $=id=>document.getElementById(id),scene=$('scene'),cat=$('cat'),sprite=$('sprite'),zz=$('zz'),sound=$('meow'),toy=$('toy'),thread=$('thread'),ctx=thread.getContext('2d');
+const assets=['walk0','walk1','walk2','walk3','loaf','curl','belly','side','stretch','sit','meow','dangle','jumpCrouch','jumpAir','jumpLand','yawnHalf','yawnWide','bite','swat','yarn'];
+for(const s of assets){new Image().src='Assets/'+s+'.png'}
+let x=30,y=100,mode='auto',pose='loaf',dir=1,goal=250,last=performance.now(),change=last+3500,drag=null,meowUntil=0,special=null,ball=null,pull=null;
+const limit=(n,a,b)=>Math.max(a,Math.min(n,b)), floor=()=>scene.clientHeight-cat.offsetHeight-47, maxX=()=>Math.max(0,scene.clientWidth-cat.offsetWidth);
+const show=(name,sleep=false,flip=false)=>{if(sprite.dataset.name!==name){sprite.src='Assets/'+name+'.png';sprite.dataset.name=name}sprite.style.transform='scaleX('+(flip?-1:1)+')';zz.style.display=sleep?'block':'none'};
+const place=()=>{cat.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)'};
+function drawToy(end=null){
+ const w=scene.clientWidth,h=scene.clientHeight;
+ if(thread.width!==w||thread.height!==h){thread.width=w;thread.height=h}
+ ctx.clearRect(0,0,w,h);
+ if(!ball){toy.style.display='none';return}
+ toy.style.display='block';toy.style.transform='translate('+Math.round(ball.x-16)+'px,'+Math.round(ball.y-16)+'px) rotate('+ball.rotation+'deg)';
+ const to=end||{x:ball.x-dir*38,y:ball.y+10};
+ ctx.beginPath();ctx.moveTo(ball.x,ball.y+5);ctx.bezierCurveTo(ball.x+(to.x-ball.x)*.3,ball.y+17,ball.x+(to.x-ball.x)*.7,to.y+6,to.x,to.y);
+ ctx.lineCap='round';ctx.strokeStyle='#7f414b';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#d18a98';ctx.lineWidth=1.4;ctx.stroke();
+}
+function stopSpecial(){special=null;ball=null;pull=null;drawToy()}
+function nap(){stopSpecial();pose=['loaf','curl','belly','side'][Math.floor(Math.random()*4)];change=performance.now()+6000+Math.random()*6500;}
+function startJump(t,target=null,yarn=false){
+ if(!yarn)stopSpecial();
+ const dest=target===null?limit(x+(x<maxX()/2?1:-1)*120,0,maxX()):limit(target,0,maxX());
+ if(!yarn)dir=dest>=x?1:-1;
+ special={kind:'jump',start:t,fromX:x,fromY:y,toX:dest,toY:floor(),yarn};show('jumpCrouch',false,dir>0);
+}
+function startYawn(t){stopSpecial();special={kind:'yawn',start:t};show('yawnHalf')}
+function startYarn(t){
+ stopSpecial();dir=x<maxX()/2?1:-1;
+ const bx=limit(x+cat.offsetWidth/2+dir*(cat.offsetWidth/2+80),23,scene.clientWidth-23);
+ ball={x:bx,y:scene.clientHeight-60,rotation:0};
+ special={kind:'chase',start:t};show('jumpCrouch',false,dir>0);drawToy();
+}
+function yarnGoal(){return limit(dir>0?ball.x-cat.offsetWidth-5:ball.x+5,0,maxX())}
+function tickSpecial(t,dt){
+ const e=t-special.start;
+ if(special.kind==='yawn'){
+  if(e<400)show('yawnHalf');else if(e<1380)show('yawnWide');else if(e<1750)show('yawnHalf');else{stopSpecial();pose='loaf';change=t+3000}
+ }else if(special.kind==='jump'){
+  const phase=e/1100;
+  if(phase<.20)show('jumpCrouch',false,dir>0);
+  else if(phase<.80){const p=(phase-.20)/.60;x=special.fromX+(special.toX-special.fromX)*p;y=special.fromY+(special.toY-special.fromY)*p-4*65*p*(1-p);y=Math.max(30,y);show('jumpAir',false,dir>0)}
+  else if(phase<1){x=special.toX;y=special.toY;show('jumpLand',false,dir>0)}
+  else if(special.yarn&&ball){special={kind:'swat',start:t};show('swat',false,dir>0)}
+  else{stopSpecial();pose='loaf';change=t+2800}
+  if(ball)drawToy();
+ }else if(special.kind==='chase'){
+  if(e>350){const old=ball.x;ball.x=limit(ball.x+dir*94*dt,23,scene.clientWidth-23);ball.rotation+=(ball.x-old)*3.2}
+  const gx=yarnGoal(),dx=gx-x,dy=floor()-y,d=Math.hypot(dx,dy);
+  if(d<62||e>18000){startJump(t,gx,true)}
+  else if(e>280){const step=Math.min(d,158*dt);x+=dx/d*step;y+=dy/d*step;show('walk'+Math.floor(t/90)%4,false,dx>0)}
+  drawToy();
+ }else if(special.kind==='swat'){
+   show('swat',false,dir>0);const old=ball.x;ball.x=limit(ball.x+dir*22*dt,23,scene.clientWidth-23);ball.rotation+=(ball.x-old)*3.2;drawToy();
+   if(e>700){pull={from:x,to:limit(x-dir*76,0,maxX())};special={kind:'unravel',start:t}}
+ }else if(special.kind==='unravel'||special.kind==='bite'){
+   if(special.kind==='unravel'){
+     const p=limit(e/1800,0,1),q=p*p*(3-2*p);x=pull.from+(pull.to-pull.from)*q;
+     if(p===1)special={kind:'bite',start:t};
+   }
+   show('bite',false,dir>0);
+   drawToy({x:x+cat.offsetWidth*(dir>0?.82:.18),y:y+cat.offsetHeight-13+Math.sin(t/160)*1.2});
+   if(special.kind==='bite'&&t-special.start>4200){startYawn(t)}
+ }
+}
+function meow(){stopSpecial();pose='loaf';meowUntil=performance.now()+1200;show('meow');sound.currentTime=0;sound.play().catch(()=>{});}
+function choose(name){
+ if(name==='meow'){meow();return}
+ stopSpecial();mode=name;pose=name==='auto'?'loaf':name;change=performance.now()+3000;meowUntil=0;
+ for(const b of document.querySelectorAll('[data-pose]'))b.setAttribute('aria-pressed',String(b.dataset.pose===name));
+ if(name==='dangle'){const w=scene.querySelector('.win');x=w.offsetLeft+w.offsetWidth*.62-cat.offsetWidth/2;y=w.offsetTop-cat.offsetHeight*.78}
+ else if(name==='walk'||name==='auto'){y=floor();goal=maxX()-15;dir=1}
+ else if(name==='jump'){pose='loaf';startJump(performance.now())}
+ else if(name==='yarn'){pose='loaf';startYarn(performance.now())}
+ else if(name==='yawn'){pose='loaf';startYawn(performance.now())}
+ else{y=floor()}
+ place();
+}
+for(const b of document.querySelectorAll('[data-pose]'))b.onclick=()=>choose(b.dataset.pose);
+cat.addEventListener('pointerdown',e=>{cat.setPointerCapture(e.pointerId);stopSpecial();drag={x:e.clientX,y:e.clientY,ox:x,oy:y,moved:false}});
+cat.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(drag.moved){x=limit(drag.ox+dx,0,maxX());y=limit(drag.oy+dy,30,scene.clientHeight-cat.offsetHeight);show('loaf');place()}});
+cat.addEventListener('pointerup',()=>{if(drag&&!drag.moved)meow();else if(drag){mode='loaf';pose='loaf';for(const b of document.querySelectorAll('[data-pose]'))b.setAttribute('aria-pressed',String(b.dataset.pose==='loaf'))}drag=null});
+cat.addEventListener('pointercancel',()=>drag=null);cat.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();meow()}});
+function tick(t){
+ const dt=limit((t-last)/1000,0,.05);last=t;
+ if(!drag){
+  if(t<meowUntil)show('meow');
+  else if(special)tickSpecial(t,dt);
+  else{
+   if(mode==='auto'&&t>change){
+    const r=Math.random();if(pose==='walk')nap();
+    else if(r<.14)startYarn(t);else if(r<.28)startJump(t);else if(r<.43)startYawn(t);
+    else if(r<.77)nap();else{pose='walk';goal=Math.random()*maxX();change=t+6000+Math.random()*3000}
+   }
+   if(!special){
+    if(pose==='walk'){const d=goal-x;dir=d>0?1:-1;x+=dir*Math.min(Math.abs(d),dt*65);if(Math.abs(d)<4){if(mode==='walk')goal=dir>0?8:maxX()-8;else nap()}show('walk'+Math.floor(t/150)%4,false,dir>0)}
+    else show(pose,['belly','curl','side','dangle'].includes(pose));
+   }
+  }
+  place();
+ }
+ requestAnimationFrame(tick);
+}
+x=scene.clientWidth*.55;y=floor();place();requestAnimationFrame(tick);
+window.addEventListener('resize',()=>{stopSpecial();pose='loaf';x=limit(x,0,maxX());y=limit(y,30,scene.clientHeight-cat.offsetHeight);place()});
+</script>
+</html>

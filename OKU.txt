@@ -1,0 +1,52 @@
+BUCKY 1.1.2 • MAC MASAÜSTÜ KEDİN
+=========================
+Bucky'nin kendi fotoğraflarından oluşturulmuş pixel-art masaüstü arkadaşı.
+
+KURULUM (macOS 13 Ventura veya üzeri)
+1. ZIP dosyasını aç ve Bucky klasörüne gir.
+2. Kur.command dosyasına çift tıkla. Terminal açılır ve uygulamayı derler.
+   Finder izin vermezse Terminal'e "bash " (sonunda bir boşluk) yazıp
+   Kur.command dosyasını Terminal penceresine sürükle ve Enter'a bas.
+3. Bucky, ~/Applications/Bucky.app konumuna kurulur ve otomatik açılır.
+   Apple Swift derleyicisi (Xcode veya Command Line Tools) gereklidir.
+   Eksikse Terminal'de xcode-select --install çalıştır, tamamlanınca 2'yi tekrarla.
+
+GÜNCELLEME
+Önce eski Bucky'yi menüden kapat, ardından bu yeni ZIP paketindeki Kur.command dosyasını çalıştır. Eski uygulama yedeklenir ve tercihlerin korunur.
+
+KULLANIM
+- Üst menüdeki küçük pati simgesi: tüm kontroller. Üzerine gelince Bucky yazar.
+  Menü çubuğu gizlenirse Bucky'nin üzerine sağ tıklayarak da aynı menüyü açabilirsin.
+- Tıkla: miyavlar (yapay üretilmiş ses; Bucky'nin gerçek ses kaydı değildir).
+- Bucky'yi tutup sürükle: başka yere bırak. Şeffaf kısımlar tıklamayı engellemez.
+- Sağ tık: hızlı davranış menüsü.
+- Uyku pozları: somun, kıvrılmış, göbek yukarı, yan yatış, esneme.
+- Zıpla: çömelir, havaya sıçrar ve yere iner.
+- İp yumağı at: yuvarlanan pembe yumağı kovalar, üzerine atlar,
+  patisiyle vurur, ip ucunu ağzına alıp geri çekerek açar ve kemirir.
+- Kocaman esne: gözleri kapalı başlayıp ağzını iyice açar, sonra kapatır.
+  Uykudan kalkarken ve uyumadan önce sık sık kendiliğinden de esner.
+- Kendi kendine iple oynasın: otomatik ip oyunlarını aç/kapat.
+- Uykucu mod: daha uzun uyku, daha az dolaşma (varsayılan açık).
+- İmleç takibi: yakınındaki hareketli imleçle zaman zaman ilgilenir.
+- Pencere kenarları: ön plandaki uygun pencerenin üst kenarında yayılır;
+  pencere geometrisi erişilemezse masaüstünde kalır. Ekran görüntüsü/yazı okumaz.
+- Büyüklük, ses, gizleme ve kapatma seçenekleri menüde.
+- İlk çalıştırmada macOS giriş öğesi kaydı denenir. İzin gerekir veya
+  otomatik açılış çalışmazsa Sistem Ayarları > Genel > Giriş Öğeleri'ne
+  Bucky.app'i ekleyebilirsin. Menüden de aç/kapatılabilir.
+
+ÖNİZLEME
+Onizleme.html dosyasını tarayıcıda açıp çizimleri ve sesi deneyebilirsin.
+Bu yalnızca önizlemedir; masaüstünde çalışan gerçek uygulama Kur.command ile kurulur.
+
+TEKNİK
+Yerel Swift/AppKit uygulaması; ağ bağlantısı, hesap, ücretli servis yok.
+Tüm görseller, miyavlama sesi ve Swift kaynak kodu pakette.
+Uygulama çalışırken normal pencerelerden yalnızca konum/boyut bilgisi alır.
+macOS'ta yerel derleme ve çalışma testi bu ortamda yapılamadı.
+Kurulumda hata çıkarsa Terminal'deki hata metnini paylaş.
+
+KALDIRMA
+Bucky'yi menüsünden kapat. Sistem Ayarları > Genel > Giriş Öğeleri'nden
+giriş öğesini kaldır. Finder'da ~/Applications/Bucky.app'i Çöp Sepeti'ne taşı.

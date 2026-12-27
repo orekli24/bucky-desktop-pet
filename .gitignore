@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+# Xcode and local outputs
+DerivedData/
+.build/
+build/
+*.app/
+*.dSYM/
+*.xcuserstate
+xcuserdata/
+# Archives and local environment
+*.zip
+.env
+.env.*
+*.log
